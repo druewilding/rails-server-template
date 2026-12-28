@@ -2,7 +2,7 @@
 
 ## What this is
 
-A minimal Rails 7.2 starter with [klods-ruby](https://github.com/druewilding/klods-ruby) and HAML wired up. No database by default. The Rails equivalent of `express-server-template`.
+A minimal Rails 8.1 starter with [klods-ruby](https://github.com/druewilding/klods-ruby) and HAML wired up. No database by default. The Rails equivalent of `express-server-template`.
 
 ## Stack
 
