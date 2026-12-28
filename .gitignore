@@ -6,6 +6,10 @@
 /config/credentials.yml.enc
 /config/master.key
 
+# Environment files (except the example)
+.env*
+!.env.example
+
 # Rails runtime files
 /tmp/
 /log/*.log
