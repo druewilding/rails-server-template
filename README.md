@@ -20,6 +20,8 @@ The Rails equivalent of [express-server-template](https://github.com/druewilding
 
 ## Getting started
 
+You'll need the Ruby version in [`.ruby-version`](.ruby-version).
+
 ```sh
 git clone https://github.com/druewilding/rails-server-template myapp
 cd myapp
@@ -90,3 +92,7 @@ bin/rails test:system      # run system tests (requires Chrome)
 bin/standardrb             # check style
 bin/standardrb --fix       # auto-fix style
 ```
+
+## Licence
+
+[MIT](LICENSE)
