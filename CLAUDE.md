@@ -9,8 +9,7 @@ A minimal Rails 8.1 starter with [klods-ruby](https://github.com/druewilding/klo
 - **Rails 8.1** — no database configured by default
 - **klods-ruby** — all builders available in every view via Railtie (no imports needed)
 - **haml-rails** — HAML template engine; all views are `.html.haml`
-- **klods CSS** — loaded from CDN in the layout
-- **klods-js** — loaded via importmap from CDN for interactive components
+- **klods CSS** and **klods-js** — copies in `vendor/`, served by the app itself
 - **StandardRB** — zero-config Ruby style linter
 
 ## Project layout
@@ -26,7 +25,12 @@ app/
     welcome/index.html.haml            welcome page — replace with your own views
 config/
   routes.rb                            all routes
-  importmap.rb                         klods-js pinned from CDN
+  importmap.rb                         JavaScript modules, including klods-js and klods-ruby
+  initializers/
+    content_security_policy.rb         what a page may load
+vendor/
+  assets/stylesheets/klods.css         klods CSS, with its fonts
+  javascript/klods-js.js               klods-js
 ```
 
 ## Routes
@@ -83,6 +87,19 @@ All klods builders are available in every view — no include needed.
 ```
 If `:sidebar` isn't set, the layout falls back to a default ToC with a Home link.
 
+**Alerts** — Rails' own `alert` helper, for flash messages, hides klods' one. Write `alert_box({ variant: "info" }, "…")` instead.
+
+## klods CSS and JavaScript
+
+Don't edit the copies in `vendor/`. `bin/update-klods` replaces them with the latest from npm. Updating gems doesn't.
+
+The content security policy only allows scripts, styles, images and fonts from the app itself, and blocks inline JavaScript and inline `style` attributes:
+
+- `Klods.inline_js = false` (`config/initializers/klods.rb`) makes klods' modals, tabs, toasts and tooltips use data attributes, and the gem's own script, which `application.js` imports, makes them work
+- An `onclick` of your own doesn't work: use a Stimulus controller
+- Use classes instead of `style`
+- To use something from another site, copy it into `vendor/`, or add the site to `config/initializers/content_security_policy.rb`
+
 ## Layout structure
 
 `application.html.haml` builds the page shell with klods blocks:
@@ -107,9 +124,12 @@ If `:sidebar` isn't set, the layout falls back to a default ToC with a Home link
 ```sh
 bin/rails server              # start dev server (http://localhost:3000)
 bin/rails routes              # list all routes
-bundle exec standardrb        # check style
-bundle exec standardrb --fix  # auto-fix style
-bundle exec brakeman          # security scan
+bin/rails test                # controller and integration tests
+bin/rails test:system         # browser tests (requires Chrome)
+bin/standardrb                # check style
+bin/standardrb --fix          # auto-fix style
+bin/brakeman                  # security scan
+bin/update-klods              # latest klods CSS and JavaScript
 ```
 
 ## Adding a database
@@ -118,12 +138,4 @@ bundle exec brakeman          # security scan
 bundle add pg  # or sqlite3, mysql2
 # configure config/database.yml
 bin/rails generate model ...
-```
-
-## klods-ruby version note
-
-The Gemfile points at the published gem (`gem "klods-ruby"`). The block/`do` syntax requires klods-ruby ≥ 1.1.0. If that version isn't yet published, switch to the local path temporarily:
-
-```ruby
-gem "klods-ruby", path: "../klods-ruby"
 ```

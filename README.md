@@ -9,8 +9,8 @@ The Rails equivalent of [express-server-template](https://github.com/druewilding
 - Rails 8.1 with no database (add one when you need it)
 - [klods-ruby](https://github.com/druewilding/klods-ruby) — all builders available in every HAML view via Railtie
 - [haml-rails](https://github.com/haml/haml-rails) — HAML template engine
-- klods CSS loaded from CDN
-- klods-js loaded via importmap for interactive components (sidebar toggle, tabs, modals)
+- klods CSS and [klods-js](https://www.npmjs.com/package/klods-js), served by the app itself, so nothing changes until you update them
+- A strict content security policy, which the klods components work with
 - Page layout with header, collapsible sidebar, content area, and footer
 - `content_for :sidebar` for per-view sidebar content
 - `content_for :title` for per-view page titles
@@ -63,15 +63,20 @@ See the [klods-ruby docs](https://github.com/druewilding/klods-ruby) for the ful
 
 ## Key files
 
-| File                                          | Purpose                                       |
-| --------------------------------------------- | --------------------------------------------- |
-| `app/views/layouts/application.html.haml`     | Page shell (header, sidebar, content, footer) |
-| `app/views/welcome/index.html.haml`           | Welcome page — replace with your own views    |
-| `app/controllers/welcome_controller.rb`       | Root and ping routes                          |
-| `app/controllers/api/v1/status_controller.rb` | JSON API                                      |
-| `config/routes.rb`                            | All routes                                    |
-| `config/importmap.rb`                         | klods-js pinned from CDN                      |
-| `app/javascript/application.js`               | Sidebar toggle wiring                         |
+| File                                             | Purpose                                       |
+| ------------------------------------------------ | --------------------------------------------- |
+| `app/views/layouts/application.html.haml`        | Page shell (header, sidebar, content, footer) |
+| `app/views/welcome/index.html.haml`              | Welcome page — replace with your own views    |
+| `app/controllers/welcome_controller.rb`          | Root and ping routes                          |
+| `app/controllers/api/v1/status_controller.rb`    | JSON API                                      |
+| `config/routes.rb`                               | All routes                                    |
+| `config/importmap.rb`                            | JavaScript modules                            |
+| `app/javascript/application.js`                  | Loads the JavaScript, wires up the sidebar    |
+| `config/initializers/content_security_policy.rb` | What a page may load                          |
+
+## Loading things from other sites
+
+The content security policy only allows what comes from the app itself. That also means no inline JavaScript, such as `onclick`, and no inline `style` attributes. If something you add doesn't load, the browser's console says what was blocked. Copy it into `vendor/`, or allow the site in `config/initializers/content_security_policy.rb`.
 
 ## Adding a database
 
@@ -91,6 +96,7 @@ bin/rails test             # run controller and integration tests
 bin/rails test:system      # run system tests (requires Chrome)
 bin/standardrb             # check style
 bin/standardrb --fix       # auto-fix style
+bin/update-klods           # get the latest klods CSS and JavaScript
 ```
 
 ## Licence
