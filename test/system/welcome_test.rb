@@ -37,6 +37,9 @@ class WelcomeTest < ApplicationSystemTestCase
   end
 
   test "the security policy doesn't block anything" do
+    # Reading the browser's messages also empties them. Other tests in the same browser may have left some.
+    page.driver.browser.logs.get(:browser)
+
     pages.each do |path|
       visit path
       assert_selector "h1"
