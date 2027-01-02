@@ -1,0 +1,50 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Copies klods-css and klods-js from npm into vendor/, so that the app serves them itself.
+#
+#   bin/update-klods              the latest versions
+#   bin/update-klods 2.5.0 4.5.0  these versions of klods-css and klods-js
+#
+# Each download is checked against the checksum npm lists for it.
+
+require "digest"
+require "fileutils"
+require "json"
+require "open-uri"
+require "rubygems/package"
+require "stringio"
+require "zlib"
+
+ROOT = File.expand_path("..", __dir__)
+STYLESHEETS = File.join(ROOT, "vendor/assets/stylesheets")
+IMPORTMAP = File.join(ROOT, "config/importmap.rb")
+
+def download(name, version)
+  package = JSON.parse(URI.open("https://registry.npmjs.org/#{name}/#{version || "latest"}", &:read))
+  archive = URI.open(package["dist"]["tarball"], "rb", &:read)
+  checksum = "sha512-#{Digest::SHA512.base64digest(archive)}"
+  abort "#{name}: the download doesn't match npm's checksum" unless checksum == package["dist"]["integrity"]
+
+  files = {}
+  Gem::Package::TarReader.new(Zlib::GzipReader.new(StringIO.new(archive))).each do |entry|
+    files[entry.full_name.delete_prefix("package/")] = entry.read if entry.file?
+  end
+  [package["version"], files]
+end
+
+css_version, css = download("klods-css", ARGV[0])
+js_version, js = download("klods-js", ARGV[1])
+
+FileUtils.rm_rf(File.join(STYLESHEETS, "fonts"))
+FileUtils.mkdir_p(File.join(STYLESHEETS, "fonts"))
+File.binwrite(File.join(STYLESHEETS, "klods.css"), "/* klods-css #{css_version} */\n".b + css.fetch("dist/klods.min.css"))
+css.each do |path, contents|
+  File.binwrite(File.join(STYLESHEETS, "fonts", File.basename(path)), contents) if path.start_with?("dist/fonts/")
+end
+
+script = js.fetch("dist/index.js").sub(%r{^//# sourceMappingURL=.*\n?}, "")
+File.binwrite(File.join(ROOT, "vendor/javascript/klods-js.js"), script)
+File.write(IMPORTMAP, File.read(IMPORTMAP).sub(/^pin "klods-js".*$/, %(pin "klods-js" # @#{js_version})))
+
+puts "klods-css #{css_version}, klods-js #{js_version}"

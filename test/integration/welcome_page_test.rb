@@ -29,6 +29,22 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_select "a.klods-button[href*='druewilding.com/klods']"
   end
 
+  test "everything on the page comes from the app itself" do
+    assert_select "link[rel=stylesheet][href^='/assets/klods']"
+    assert_select "link[rel=stylesheet]:not([href^='/'])", count: 0
+    imports = JSON.parse(css_select("script[type=importmap]").text)["imports"]
+    assert_includes imports.keys, "klods-js"
+    assert_includes imports.keys, "klods-ruby"
+    assert imports.values.all? { |address| address.start_with?("/") }
+  end
+
+  test "the security policy only allows scripts from the app" do
+    policy = response.headers["Content-Security-Policy"]
+    assert_match(/default-src 'none'/, policy)
+    assert_match(/script-src 'self' 'nonce-[^']+'(;|$)/, policy)
+    assert_no_match(/unsafe|https:/, policy)
+  end
+
   test "API status button is present" do
     assert_select "a.klods-button[href='/api/v1/status']"
   end
