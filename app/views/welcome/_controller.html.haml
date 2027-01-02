@@ -1,0 +1,8 @@
+= stack({ gap: 2 }) do
+  %div= inline_code("app/controllers/about_controller.rb").to_s
+  = copyable_code("controller-code") do
+    :plain
+      class AboutController < ApplicationController
+        def index
+        end
+      end

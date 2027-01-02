@@ -1,0 +1,12 @@
+-# Every page, with the headings of the one you're on underneath. Pages are listed in NavigationHelper.
+%nav{ "aria-label": "All pages" }
+  = toc do
+    - pages.each do |name, path, icon|
+      = toc_item do
+        = toc_link({ href: path, active: here?(path), class: "page-link" }) do
+          = icon
+          = name
+        - if here?(path) && section_headings.any?
+          = toc({ sub: true }) do
+            - section_headings.each do |id, title|
+              = toc_item(toc_link({ href: "##{id}" }, title))

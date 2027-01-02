@@ -4,29 +4,29 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
   setup { get root_url }
 
   test "renders the klods page shell" do
+    assert_response :success
     assert_select "div.klods-page"
     assert_select "header.klods-header"
     assert_select "aside.klods-sidebar"
-    assert_select "main.klods-content"
+    assert_select "main.klods-content h1", "Welcome!"
     assert_select "footer.klods-footer"
   end
 
   test "page title is set" do
-    assert_select "title", text: /Rails Server Template/
+    assert_select "title", "Home · Rails Server Template"
   end
 
-  test "sidebar has a table of contents" do
-    assert_select "ul.klods-toc"
-    assert_select "a[href='#welcome']"
-    assert_select "a[href='#getting-started']"
+  test "both menus have every page, and mark this one" do
+    [".klods-sidebar", ".klods-bottom-nav"].each do |menu|
+      assert_select "#{menu} a[href='/'][aria-current=page]", "Home"
+      NavigationHelper::PAGES.each { |name, (path, _)| assert_select "#{menu} a[href='#{public_send(path)}']", name }
+      assert_select "#{menu} [aria-current]", 1
+    end
   end
 
-  test "welcome heading is present" do
-    assert_select "h1#welcome"
-  end
-
-  test "klods docs button links out" do
-    assert_select "a.klods-button[href*='druewilding.com/klods']"
+  test "the sidebar has this page's headings" do
+    assert_select ".klods-sidebar .klods-toc--sub a", 2
+    css_select(".klods-sidebar .klods-toc--sub a").each { |link| assert_select "h2#{link["href"]}", link.text }
   end
 
   test "everything on the page comes from the app itself" do
@@ -43,9 +43,5 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
     assert_match(/default-src 'none'/, policy)
     assert_match(/script-src 'self' 'nonce-[^']+'(;|$)/, policy)
     assert_no_match(/unsafe|https:/, policy)
-  end
-
-  test "API status button is present" do
-    assert_select "a.klods-button[href='/api/v1/status']"
   end
 end

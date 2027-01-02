@@ -1,0 +1,5 @@
+-# Only on a phone, where it's in reach of a thumb. "Menu" opens the sidebar. There's room for four pages beside it.
+= bottom_nav do
+  - pages.first(4).each do |name, path, icon|
+    = bottom_nav_item({ href: path, icon: icon, active: here?(path) }, name)
+  = bottom_nav_more({ icon: menu_icon }, "Menu")

@@ -1,0 +1,3 @@
+- rows = { "May" => 90, "June" => 60, "July" => 40, "August" => 75, "September" => 120, "October" => 210, "November" => 180, "December" => 320 }
+- items = rows.map { |month, count| { label: month.first(3), name: month, value: count, current: month == "December" } }
+= column_chart({ label: "Rows knitted each month", items: items })

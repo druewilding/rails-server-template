@@ -1,0 +1,10 @@
+= modal_trigger({ variant: "danger" }, "Unravel…")
+= modal do
+  = modal_panel do
+    = modal_header do
+      = modal_title("Unravel the scarf?")
+      = modal_close
+    = modal_body("You'd have to start again from the first row.")
+    = modal_actions do
+      = modal_dismiss("Keep it")
+      = modal_dismiss({ variant: "danger" }, "Unravel it")

@@ -24,4 +24,12 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   Capybara.default_max_wait_time = 5
+
+  # Chrome's window stops at 500 pixels, so this pretends to be a small phone.
+  def on_a_phone
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 360, height: 740, deviceScaleFactor: 1, mobile: true)
+    yield
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
 end

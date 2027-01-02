@@ -1,9 +1,10 @@
 !!! 5
-%html{ lang: "en", "data-theme": "dark" }
+%html{ lang: "en" }
   %head
-    %title= content_for(:title) || "Rails Server Template"
+    %title= [content_for(:title), app_name].compact.join(" · ")
     %meta{ charset: "UTF-8" }
-    %meta{ name: "viewport", content: "width=device-width, initial-scale=1.0" }
+    %meta{ name: "viewport", content: "width=device-width, initial-scale=1.0, viewport-fit=cover" }
+    %meta{ name: "color-scheme", content: "light dark" }
     = csrf_meta_tags
     = csp_meta_tag
     %link{ rel: "icon", href: "/icon.png", type: "image/png" }
@@ -13,17 +14,10 @@
   %body
     = page({ sidebar: true }) do
       = header do
-        = sidebar_toggle
-        = strong("Rails Server Template")
-        = push
-        = nav_list do
-          = nav_link({ href: "/", active: request.path == "/" }, "Home")
+        = link_to app_name, root_path, class: "app-name"
       = sidebar do
-        - if content_for?(:sidebar)
-          = Klods::Core.raw(content_for(:sidebar))
-        - else
-          = toc do
-            = toc_item(toc_link({ href: "/" }, "Home"))
+        = render "layouts/sidebar"
       = content do
         = Klods::Core.raw(yield)
-      = footer("Rails Server Template")
+      = footer(app_name)
+      = render "layouts/bottom_nav"

@@ -18,11 +18,17 @@ A minimal Rails 8.1 starter with [klods-ruby](https://github.com/druewilding/klo
 app/
   controllers/
     application_controller.rb          base controller
-    welcome_controller.rb              root (/) and ping routes
+    welcome_controller.rb              the welcome page (/)
+    examples_controller.rb             the examples, and their form
     api/v1/status_controller.rb        JSON health endpoint
   views/
-    layouts/application.html.haml      page shell (header, sidebar, content, footer)
+    layouts/application.html.haml      page shell (header, sidebar, content, footer, bottom menu)
+    examples/                          one file for each example
     welcome/index.html.haml            welcome page — replace with your own views
+  helpers/
+    navigation_helper.rb               the pages in the menus
+  models/
+    message.rb                         a model without a database
 config/
   routes.rb                            all routes
   importmap.rb                         JavaScript modules, including klods-js and klods-ruby
@@ -38,7 +44,8 @@ vendor/
 | Route                | Handler                          | Purpose                     |
 | -------------------- | -------------------------------- | --------------------------- |
 | `GET /`              | `WelcomeController#index`        | welcome page                |
-| `GET /ping`          | `WelcomeController#ping`         | plain text health check     |
+| `GET /examples`      | `ExamplesController#index`       | examples, with their code   |
+| `POST /examples`     | `ExamplesController#create`      | the example form            |
 | `GET /api/v1/status` | `Api::V1::StatusController#show` | JSON `{status, message}`    |
 | `GET /up`            | `rails/health#show`              | Rails built-in health check |
 
@@ -80,14 +87,26 @@ All klods builders are available in every view — no include needed.
 ```
 `klods_field` `type:` accepts `:text` (default), `:email`, `:password`, `:tel`, `:url`, `:number`, `:date`, `:search`. Validation errors from `object.errors` are shown automatically on all three methods.
 
-**Per-view title and sidebar**:
+**Per-view title and headings**:
 ```haml
 - content_for :title, "My Page"
-- content_for :sidebar, toc([toc_item(toc_link({ href: "#section" }, "Section"))])
+
+= section do
+  = prose do
+    = h1("My Page")
+    = section_heading("First part")
 ```
-If `:sidebar` isn't set, the layout falls back to a default ToC with a Home link.
+`section_heading` makes an `h2` with an `id`, and lists it in the sidebar under the page's name.
 
 **Alerts** — Rails' own `alert` helper, for flash messages, hides klods' one. Write `alert_box({ variant: "info" }, "…")` instead.
+
+## Examples
+
+`example("name")` shows `app/views/examples/_name.html.haml` with its code underneath, read from the file itself. To add one, make the file and put its name in `app/views/examples/index.html.haml`.
+
+`copyable_code("some-id", "…")`, in `ApplicationHelper`, shows any code with a copy button in its corner. The README has the list of what to delete to remove the examples: keep it in step, and keep their tests out of the other test files.
+
+The form example has a model without a database (`app/models/message.rb`), which shows validation errors from a `create` action inside a Turbo Frame.
 
 ## klods CSS and JavaScript
 
@@ -108,14 +127,15 @@ The content security policy only allows scripts, styles, images and fonts from t
 = page({ sidebar: true }) do
   = header do ...
   = sidebar do
-    - if content_for?(:sidebar)
-      = Klods::Core.raw(content_for(:sidebar))
-    - else
-      = toc do ...
+    = render "layouts/sidebar"
   = content do
     = Klods::Core.raw(yield)
-  = footer("Rails Server Template")
+  = footer(app_name)
+  = render "layouts/bottom_nav"
 ```
+
+- **Every page is in `NavigationHelper::PAGES`**, with its path and icon. Both menus are made from it. The bottom one only shows on phones, has the first four, and its "Menu" button opens the sidebar
+- `app_name`, in `ApplicationHelper`, is used in the header, the footer and every title
 
 `Klods::Core.raw(...)` is needed when wrapping already-rendered HTML (from `yield` or `content_for`) so it isn't double-escaped.
 

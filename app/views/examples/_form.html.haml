@@ -1,0 +1,12 @@
+-# The frame lets the form change by itself, while the rest of the page stays as it is.
+= turbo_frame_tag "message" do
+  = form_with model: @message, url: examples_path do |f|
+    = stack({ gap: 4 }) do
+      - if notice
+        = alert_box({ variant: "success", role: "status" }, notice)
+      = f.klods_field :name, label: "Name", required: true
+      = f.klods_field :email, label: "Email", type: :email
+      = f.klods_select :topic, [["Choose one", ""], *Message::TOPICS], label: "What's it about?", help: "Send it without choosing one, to see what a mistake looks like."
+      = f.klods_textarea :text, label: "Message"
+      = cluster do
+        = f.klods_submit "Send"

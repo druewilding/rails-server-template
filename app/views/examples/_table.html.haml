@@ -1,0 +1,13 @@
+= table_wrap do
+  = table({ striped: true }) do
+    = thead do
+      = tr do
+        = th("Project")
+        = th("Status")
+        = th({ numeric: true }, "Rows")
+    = tbody do
+      - [["Scarf", "success", "Done", 240], ["Jumper", "info", "Knitting", 85], ["Socks", "warning", "Lost one", 60]].each do |name, variant, words, rows|
+        = tr do
+          = td(name)
+          = td(status({ variant: variant }, words))
+          = td({ numeric: true }, rows)

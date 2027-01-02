@@ -1,0 +1,5 @@
+- wool = { "Merino" => 7, "Cotton" => 4, "Alpaca" => 3 }
+- items = wool.map { |name, balls| { label: name, value: balls, amount: pluralize(balls, "ball") } }
+= chart_pair do
+  = donut({ label: "Wool by kind", items: items }, stat({ label: "In the basket" }, wool.values.sum))
+  = chart_list({ items: items })

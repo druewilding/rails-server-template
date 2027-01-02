@@ -1,0 +1,9 @@
+= stack({ gap: 2 }) do
+  %div= inline_code("app/helpers/navigation_helper.rb").to_s
+  = copyable_code("menus-code") do
+    :plain
+      PAGES = {
+        "Home" => [:root_path, :home_icon],
+        "Examples" => [:examples_path, :folder_icon],
+        "About" => [:about_path, :info_circle_icon]
+      }.freeze
