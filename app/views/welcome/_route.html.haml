@@ -1,5 +1,5 @@
 = stack({ gap: 2 }) do
   %div= inline_code("config/routes.rb").to_s
-  = code_block do
+  = copyable_code("route-code") do
     :plain
       get "about", to: "about#index"

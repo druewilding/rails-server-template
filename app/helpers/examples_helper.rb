@@ -3,17 +3,24 @@ module ExamplesHelper
   # always what made the example.
   def example(name)
     file = lookup_context.find(name, ["examples"], true)
-    id = "#{name.dasherize}-code"
 
     card({class: "example"}, [
       div(render("examples/#{name}")),
       details({variant: "button"}, [
         summary("Show the code"),
         stack({gap: 2}, [
-          cluster({gap: 2}, [inline_code(file.short_identifier), copy_button({from: id, size: "small"}, "Copy")]),
-          code_block({id: id}, File.read(file.identifier).strip)
+          div(inline_code(file.short_identifier)),
+          copyable_code("#{name.dasherize}-code", File.read(file.identifier).strip)
         ])
       ])
+    ])
+  end
+
+  # Some code with a copy button in its corner. The id has to be the only one like it on the page.
+  def copyable_code(id, code = nil, &block)
+    div({class: "copyable"}, [
+      code_block({id: id}, code, &block),
+      copy_button({from: id, icon_only: true, size: "small", "aria-label": "Copy the code"})
     ])
   end
 end

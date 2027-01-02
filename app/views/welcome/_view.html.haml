@@ -1,6 +1,6 @@
 = stack({ gap: 2 }) do
   %div= inline_code("app/views/about/index.html.haml").to_s
-  = code_block do
+  = copyable_code("view-code") do
     :plain
       - content_for :title, "About"
 

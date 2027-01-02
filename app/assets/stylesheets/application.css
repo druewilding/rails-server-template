@@ -43,3 +43,20 @@
 .example .klods-code {
   overflow-wrap: anywhere;
 }
+
+/* The copy button floats over the corner of the code, and stays there while the code scrolls. */
+.copyable {
+  position: relative;
+}
+
+/* With room at the end, so that a long line can scroll out from under the button. */
+.copyable > .klods-pre {
+  margin: 0;
+  padding-inline-end: calc(var(--klods-space-4) * 4);
+}
+
+.copyable > .klods-copy-button {
+  position: absolute;
+  inset-block-start: var(--klods-space-2);
+  inset-inline-end: var(--klods-space-2);
+}

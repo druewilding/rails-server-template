@@ -30,7 +30,7 @@ class ExamplesTest < ApplicationSystemTestCase
 
   test "the code can be copied" do
     find("summary", match: :first).click
-    click_on "Copy", match: :first
+    find("button[aria-label='Copy the code']", match: :first).click
     assert_selector ".klods-copy-button[data-copy-state=copied]"
   end
 end
