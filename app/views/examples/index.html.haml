@@ -1,0 +1,14 @@
+- content_for :title, "Examples"
+
+= section do
+  = prose do
+    = h1("Examples")
+    = lead("Pieces to copy into your own pages. Each one shows the file that made it.")
+
+- { "Cards" => %w[cards], "Interactive" => %w[tabs modal toast], "Form" => %w[form], "Table" => %w[table], "Charts" => %w[column_chart line_chart donut bar_list] }.each do |title, names|
+  = section do
+    = stack({ gap: 4 }) do
+      = prose do
+        = section_heading(title)
+      - names.each do |name|
+        = example(name)

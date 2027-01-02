@@ -1,0 +1,12 @@
+= stack({ gap: 2 }) do
+  %div= inline_code("app/views/about/index.html.haml").to_s
+  = code_block do
+    :plain
+      - content_for :title, "About"
+
+      = section do
+        = prose do
+          = h1("About")
+          = p("Hello from a new page.")
+          = section_heading("Who we are")
+          = p("This heading is in the sidebar too.")

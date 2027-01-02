@@ -13,3 +13,33 @@
  *= require_tree .
  *= require_self
  */
+
+/* klods has settings for colors, sizes and spaces, such as --klods-space-2. Use them to stay in step with the theme. */
+
+.app-name {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* A page in the sidebar: its icon beside its name. */
+.page-link {
+  display: flex;
+  align-items: center;
+  gap: var(--klods-space-2);
+}
+
+/* Long lines of code scroll by themselves, as wrapping them would spoil how they're indented. */
+.klods-pre {
+  white-space: pre;
+}
+
+.example > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* So that a long file name fits on a phone. */
+.example .klods-code {
+  overflow-wrap: anywhere;
+}

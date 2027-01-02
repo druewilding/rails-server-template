@@ -11,11 +11,11 @@ The Rails equivalent of [express-server-template](https://github.com/druewilding
 - [haml-rails](https://github.com/haml/haml-rails) — HAML template engine
 - klods CSS and [klods-js](https://www.npmjs.com/package/klods-js), served by the app itself, so nothing changes until you update them
 - A strict content security policy, which the klods components work with
-- Page layout with header, collapsible sidebar, content area, and footer
-- `content_for :sidebar` for per-view sidebar content
+- Page layout with header, sidebar, content area, and footer, and a menu along the bottom on phones
+- Both menus come from one list of pages, and the sidebar also has the headings of the page you're on
 - `content_for :title` for per-view page titles
-- `/` — welcome page
-- `/ping` — plain text health check
+- `/` — welcome page, with how to add a page and make the app your own
+- `/examples` — cards, tabs, a dialog, a toast, a table, charts, and a form with validation, each with the code that made it
 - `/api/v1/status` — JSON API status endpoint
 
 ## Getting started
@@ -47,32 +47,36 @@ Use `do` blocks to nest components — the indentation mirrors the HTML structur
     = button("Cancel")
 ```
 
-Pass title and sidebar content from any view:
+Set the title, and add headings to the sidebar, from any view:
 
 ```haml
 - content_for :title, "My Page"
-- content_for :sidebar, toc([toc_item(toc_link({ href: "#section" }, "My Page"))])
 
 = stack({ gap: 4 }) do
   = prose do
-    = h1({ id: "section" }, "My Page")
+    = h1("My Page")
+    = section_heading("First part")
     = p("Content goes here.")
 ```
+
+`section_heading` makes an `h2` that the sidebar links to. To put a new page in the menus, add it to `PAGES` in `app/helpers/navigation_helper.rb`.
 
 See the [klods-ruby docs](https://github.com/druewilding/klods-ruby) for the full component API.
 
 ## Key files
 
-| File                                             | Purpose                                       |
-| ------------------------------------------------ | --------------------------------------------- |
-| `app/views/layouts/application.html.haml`        | Page shell (header, sidebar, content, footer) |
-| `app/views/welcome/index.html.haml`              | Welcome page — replace with your own views    |
-| `app/controllers/welcome_controller.rb`          | Root and ping routes                          |
-| `app/controllers/api/v1/status_controller.rb`    | JSON API                                      |
-| `config/routes.rb`                               | All routes                                    |
-| `config/importmap.rb`                            | JavaScript modules                            |
-| `app/javascript/application.js`                  | Loads the JavaScript, wires up the sidebar    |
-| `config/initializers/content_security_policy.rb` | What a page may load                          |
+| File                                             | Purpose                                          |
+| ------------------------------------------------ | ------------------------------------------------ |
+| `app/views/layouts/application.html.haml`        | Page shell (header, sidebar, content, footer)    |
+| `app/views/welcome/index.html.haml`              | Welcome page — replace with your own views       |
+| `app/views/examples/`                            | The examples — delete them when you're done      |
+| `app/helpers/navigation_helper.rb`               | The pages in the menus                           |
+| `app/models/message.rb`                          | A model without a database, for the example form |
+| `app/controllers/api/v1/status_controller.rb`    | JSON API                                         |
+| `config/routes.rb`                               | All routes                                       |
+| `config/importmap.rb`                            | JavaScript modules                               |
+| `app/javascript/application.js`                  | Loads the JavaScript                             |
+| `config/initializers/content_security_policy.rb` | What a page may load                             |
 
 ## Loading things from other sites
 
