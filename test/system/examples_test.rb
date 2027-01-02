@@ -3,6 +3,23 @@ require "application_system_test_case"
 class ExamplesTest < ApplicationSystemTestCase
   setup { visit examples_url }
 
+  test "both menus lead here" do
+    visit root_url
+    within(".klods-sidebar") { click_on "Examples" }
+    assert_title "Examples · Rails Server Template"
+    within(".klods-sidebar") do
+      assert_selector "[aria-current=page]", text: "Examples"
+      click_on "Charts"
+    end
+    assert_current_path(/#charts\z/, url: true)
+
+    on_a_phone do
+      visit root_url
+      within(".klods-bottom-nav") { click_on "Examples" }
+      assert_selector "h1", text: "Examples"
+    end
+  end
+
   test "the tabs, the dialog and the toast work" do
     click_on "Crochet"
     assert_text "One hook"

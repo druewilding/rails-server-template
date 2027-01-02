@@ -1,34 +1,33 @@
 require "application_system_test_case"
 
 class WelcomeTest < ApplicationSystemTestCase
-  test "the menus go from page to page" do
+  test "a phone has a menu along the bottom, which opens the sidebar" do
     visit root_url
     assert_no_selector ".klods-bottom-nav"
-    within(".klods-sidebar") { click_on "Examples" }
-    assert_title "Examples · Rails Server Template"
-    within(".klods-sidebar") do
-      assert_selector "[aria-current=page]", text: "Examples"
-      click_on "Charts"
-    end
-    assert_current_path(/#charts\z/, url: true)
-  end
 
-  test "a phone has a menu along the bottom, which opens the sidebar" do
     on_a_phone do
       visit root_url
       assert_no_selector ".klods-sidebar a"
-      within(".klods-bottom-nav") { click_on "Examples" }
-      assert_selector "h1", text: "Examples"
-
       click_on "Menu"
-      within(".klods-sidebar") { click_on "Charts" }
+      within(".klods-sidebar") { click_on "Make it yours" }
       assert_no_selector ".klods-sidebar a"
     end
+  end
+
+  test "follows the visitor's light or dark setting" do
+    backgrounds = %w[light dark].map do |setting|
+      page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [{name: "prefers-color-scheme", value: setting}])
+      visit root_url
+      evaluate_script("getComputedStyle(document.body).backgroundColor")
+    end
+    assert_equal 2, backgrounds.uniq.size
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
   end
 
   test "every page fits on a small phone" do
     on_a_phone do
-      [root_path, examples_path].each do |path|
+      pages.each do |path|
         visit path
         assert_selector "h1"
         page.execute_script("document.querySelectorAll('details').forEach((one) => (one.open = true))")
@@ -38,7 +37,7 @@ class WelcomeTest < ApplicationSystemTestCase
   end
 
   test "the security policy doesn't block anything" do
-    [root_path, examples_path].each do |path|
+    pages.each do |path|
       visit path
       assert_selector "h1"
       assert_equal true, evaluate_script("window.klodsRuby")
@@ -51,4 +50,8 @@ class WelcomeTest < ApplicationSystemTestCase
     click_on "API status"
     assert_current_path "/api/v1/status"
   end
+
+  private
+
+  def pages = NavigationHelper::PAGES.values.map { |path, _| public_send(path) }
 end

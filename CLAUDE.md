@@ -104,6 +104,8 @@ All klods builders are available in every view — no include needed.
 
 `example("name")` shows `app/views/examples/_name.html.haml` with its code underneath, read from the file itself. To add one, make the file and put its name in `app/views/examples/index.html.haml`.
 
+`copyable_code("some-id", "…")`, in `ApplicationHelper`, shows any code with a copy button in its corner. The README has the list of what to delete to remove the examples: keep it in step, and keep their tests out of the other test files.
+
 The form example has a model without a database (`app/models/message.rb`), which shows validation errors from a `create` action inside a Turbo Frame.
 
 ## klods CSS and JavaScript

@@ -19,7 +19,8 @@ class WelcomePageTest < ActionDispatch::IntegrationTest
   test "both menus have every page, and mark this one" do
     [".klods-sidebar", ".klods-bottom-nav"].each do |menu|
       assert_select "#{menu} a[href='/'][aria-current=page]", "Home"
-      assert_select "#{menu} a[href='/examples']:not([aria-current])", "Examples"
+      NavigationHelper::PAGES.each { |name, (path, _)| assert_select "#{menu} a[href='#{public_send(path)}']", name }
+      assert_select "#{menu} [aria-current]", 1
     end
   end
 

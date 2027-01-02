@@ -69,7 +69,7 @@ See the [klods-ruby docs](https://github.com/druewilding/klods-ruby) for the ful
 | ------------------------------------------------ | ------------------------------------------------ |
 | `app/views/layouts/application.html.haml`        | Page shell (header, sidebar, content, footer)    |
 | `app/views/welcome/index.html.haml`              | Welcome page — replace with your own views       |
-| `app/views/examples/`                            | The examples — delete them when you're done      |
+| `app/views/examples/`                            | The examples, one file for each                  |
 | `app/helpers/navigation_helper.rb`               | The pages in the menus                           |
 | `app/models/message.rb`                          | A model without a database, for the example form |
 | `app/controllers/api/v1/status_controller.rb`    | JSON API                                         |
@@ -77,6 +77,33 @@ See the [klods-ruby docs](https://github.com/druewilding/klods-ruby) for the ful
 | `config/importmap.rb`                            | JavaScript modules                               |
 | `app/javascript/application.js`                  | Loads the JavaScript                             |
 | `config/initializers/content_security_policy.rb` | What a page may load                             |
+
+## Light and dark
+
+Pages follow each visitor's light or dark setting. To choose a theme yourself, set it in `app/views/layouts/application.html.haml`, and take out the `color-scheme` line:
+
+```haml
+%html{ lang: "en", "data-theme": "playful" }
+```
+
+The themes are `light`, `dark`, `playful` and `brutalist`.
+
+## Removing the examples
+
+When you're done with them, delete their files:
+
+```sh
+rm -r app/views/examples app/controllers/examples_controller.rb app/helpers/examples_helper.rb app/models/message.rb
+rm test/integration/examples_page_test.rb test/models/message_test.rb test/system/examples_test.rb
+```
+
+Then take out the lines that lead to them:
+
+- `resources :examples` in `config/routes.rb`
+- `"Examples"` in `app/helpers/navigation_helper.rb`
+- The "See the examples" button in `app/views/welcome/index.html.haml`
+- `"Examples"` in `app/views/welcome/_menus.html.haml`, which shows how to add a page
+- The `.example` styles in `app/assets/stylesheets/application.css`
 
 ## Loading things from other sites
 
